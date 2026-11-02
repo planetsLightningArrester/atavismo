@@ -1464,7 +1464,7 @@
         <table class="records-table">
           <thead>
             <tr>
-              <th style="width: 70px">ID</th>
+              <th style="width: 70px">{$_('records.id')}</th>
               <th>{$_('records.name')}</th>
               <th style="width: 50px">{$_('records.sex')}</th>
               <th>{$_('main_page.birth')}</th>
@@ -1561,6 +1561,7 @@
                 </button>
                 <button
                   class="action-pill-btn delete"
+                  title={$_('records.delete_person')}
                   data-testid="inspector-delete-person-btn"
                   on:click={() => {
                     deletePerson(selectedPerson.id)
@@ -1637,7 +1638,7 @@
                                     if (item.originalIndex !== undefined) openCreateCitationModal(item.originalIndex)
                                   }}
                                 >
-                                  + Citation
+                                  + {$_('records.citation')}
                                 </button>
                               </div>
                             {/if}
@@ -2187,8 +2188,12 @@
         {@const linkedPeople = getIndividualsForMedia(m.id)}
         <div class="entity-card media-card" class:highlighted={m.id === selectedMediaId} data-testid="media-card">
           <div class="media-preview-banner">
-            <span class="media-banner-icon">{m.format === 'PDF' ? '📄' : '🖼️'}</span>
-            <span class="media-format-pill">{m.format ?? 'OBJE'}</span>
+            {#if (['PNG', 'JPEG', 'JPG'].includes(m.format ?? ''))}
+              <img src={m.filePath} alt={m.title}>
+            {:else}
+              <span class="media-banner-icon">{m.format === 'PDF' ? '📄' : '🖼️'}</span>
+              <span class="media-format-pill">{m.format ?? 'OBJE'}</span>
+            {/if}
           </div>
           <div class="entity-card-header">
             <span class="entity-id-badge">{m.id}</span>
@@ -2271,7 +2276,7 @@
       <div class="modal-body">
         <div class="form-row">
           <div class="form-group">
-            <label for="edit-id">ID</label>
+            <label for="edit-id">{$_('records.id')}</label>
             <input id="edit-id" type="text" class="form-input" disabled value={editId} />
           </div>
           <div class="form-group">
@@ -2292,7 +2297,7 @@
               type="text"
               class="form-input"
               bind:value={editGivenName}
-              placeholder="e.g. John"
+              placeholder={$_('records.placeholder_given_name')}
               data-testid="edit-person-given-name"
             />
           </div>
@@ -2303,7 +2308,7 @@
               type="text"
               class="form-input"
               bind:value={editSurname}
-              placeholder="e.g. Smith"
+              placeholder={$_('records.placeholder_surname')}
               data-testid="edit-person-surname"
             />
           </div>
@@ -2316,7 +2321,7 @@
             type="text"
             class="form-input"
             bind:value={editNick}
-            placeholder="e.g. Jack"
+            placeholder={$_('records.placeholder_nick')}
             data-testid="edit-person-nickname"
           />
         </div>
@@ -2329,7 +2334,7 @@
               type="text"
               class="form-input"
               bind:value={editBirthDate}
-              placeholder="e.g. 15 JAN 1900"
+              placeholder={$_('records.placeholder_birth_date')}
               data-testid="edit-person-birth-date"
             />
           </div>
@@ -2340,7 +2345,7 @@
               type="text"
               class="form-input"
               bind:value={editBirthPlace}
-              placeholder="e.g. Boston, MA"
+              placeholder={$_('records.placeholder_birth_place')}
               data-testid="edit-person-birth-place"
             />
           </div>
@@ -2354,7 +2359,7 @@
               type="text"
               class="form-input"
               bind:value={editDeathDate}
-              placeholder="e.g. 20 MAR 1975"
+              placeholder={$_('records.placeholder_death_date')}
               data-testid="edit-person-death-date"
             />
           </div>
@@ -2365,7 +2370,7 @@
               type="text"
               class="form-input"
               bind:value={editDeathPlace}
-              placeholder="e.g. New York, NY"
+              placeholder={$_('records.placeholder_death_place')}
               data-testid="edit-person-death-place"
             />
           </div>
@@ -2378,7 +2383,7 @@
             class="form-textarea"
             rows="3"
             bind:value={editNotes}
-            placeholder="Biographical notes..."
+            placeholder={$_('records.placeholder_biographical_notes')}
             data-testid="edit-person-notes"
           ></textarea>
         </div>
@@ -2430,7 +2435,7 @@
 
       <div class="modal-body">
         <div class="form-group">
-          <label for="edit-fam-id">ID</label>
+          <label for="edit-fam-id">{$_('records.id')}</label>
           <input id="edit-fam-id" type="text" class="form-input" disabled value={editFamId} />
         </div>
 
@@ -2463,7 +2468,7 @@
               type="text"
               class="form-input"
               bind:value={editFamMarriageDate}
-              placeholder="e.g. 15 JUN 1920"
+              placeholder={$_('records.placeholder_marriage_date')}
               data-testid="edit-family-marriage-date"
             />
           </div>
@@ -2474,7 +2479,7 @@
               type="text"
               class="form-input"
               bind:value={editFamMarriagePlace}
-              placeholder="e.g. London, UK"
+              placeholder={$_('records.placeholder_marriage_place')}
               data-testid="edit-family-marriage-place"
             />
           </div>
@@ -2519,7 +2524,7 @@
                 }
               }}
             >
-              <option value="">+ Add child...</option>
+              <option value="">{$_('records.add_child')}</option>
               {#each individuals.filter((i) => !editFamChildrenIds.includes(i.id)) as cand (cand.id)}
                 <option value={cand.id}>{cand.id} — {cleanName(cand.name)} {formatLifespan(cand.birth, cand.death)}</option>
               {/each}
@@ -2534,7 +2539,7 @@
             class="form-textarea"
             rows="3"
             bind:value={editFamNotes}
-            placeholder="Family notes..."
+            placeholder={$_('records.placeholder_family_notes')}
             data-testid="edit-family-notes"
           ></textarea>
         </div>
@@ -2586,7 +2591,7 @@
 
       <div class="modal-body">
         <div class="form-group">
-          <label for="edit-src-id">ID</label>
+          <label for="edit-src-id">{$_('records.id')}</label>
           <input id="edit-src-id" type="text" class="form-input" disabled value={editSourceId} />
         </div>
 
@@ -2597,7 +2602,7 @@
             type="text"
             class="form-input"
             bind:value={editSourceTitle}
-            placeholder="Source title or description"
+            placeholder={$_('records.placeholder_source_title')}
             data-testid="edit-source-title"
           />
         </div>
@@ -2610,7 +2615,7 @@
               type="text"
               class="form-input"
               bind:value={editSourceAuthor}
-              placeholder="Author or creator"
+              placeholder={$_('records.placeholder_source_author')}
               data-testid="edit-source-author"
             />
           </div>
@@ -2632,7 +2637,7 @@
             type="text"
             class="form-input"
             bind:value={editSourcePublication}
-            placeholder="Publication facts or agency"
+            placeholder={$_('records.placeholder_source_publication')}
             data-testid="edit-source-publication"
           />
         </div>
@@ -2644,7 +2649,7 @@
             class="form-textarea"
             rows="3"
             bind:value={editSourceNotes}
-            placeholder="Source notes or transcripts..."
+            placeholder={$_('records.placeholder_source_notes')}
             data-testid="edit-source-notes"
           ></textarea>
         </div>
@@ -2696,7 +2701,7 @@
 
       <div class="modal-body">
         <div class="form-group">
-          <label for="edit-repo-id">ID</label>
+          <label for="edit-repo-id">{$_('records.id')}</label>
           <input id="edit-repo-id" type="text" class="form-input" disabled value={editRepoId} />
         </div>
 
@@ -2707,7 +2712,7 @@
             type="text"
             class="form-input"
             bind:value={editRepoName}
-            placeholder="Archive or library name"
+            placeholder={$_('records.placeholder_repo_name')}
             data-testid="edit-repo-name"
           />
         </div>
@@ -2719,7 +2724,7 @@
             type="text"
             class="form-input"
             bind:value={editRepoAddress}
-            placeholder="Address or location"
+            placeholder={$_('records.placeholder_repo_address')}
             data-testid="edit-repo-address"
           />
         </div>
@@ -2756,7 +2761,7 @@
             class="form-textarea"
             rows="3"
             bind:value={editRepoNotes}
-            placeholder="Repository notes or opening hours..."
+            placeholder={$_('records.placeholder_repo_notes')}
             data-testid="edit-repo-notes"
           ></textarea>
         </div>
@@ -2808,7 +2813,7 @@
 
       <div class="modal-body">
         <div class="form-group">
-          <label for="edit-med-id">ID</label>
+          <label for="edit-med-id">{$_('records.id')}</label>
           <input id="edit-med-id" type="text" class="form-input" disabled value={editMediaId} />
         </div>
 
@@ -2820,7 +2825,7 @@
               type="text"
               class="form-input"
               bind:value={editMediaTitle}
-              placeholder="Title or caption"
+              placeholder={$_('records.placeholder_media_title')}
               data-testid="edit-media-title"
             />
           </div>
@@ -2868,7 +2873,7 @@
             class="form-textarea"
             rows="3"
             bind:value={editMediaNotes}
-            placeholder="Multimedia notes..."
+            placeholder={$_('records.placeholder_media_notes')}
             data-testid="edit-media-notes"
           ></textarea>
         </div>
@@ -2952,7 +2957,7 @@
               type="text"
               class="form-input"
               bind:value={editEventDate}
-              placeholder="e.g. 10 MAY 1945"
+              placeholder={$_('records.placeholder_event_date')}
               data-testid="edit-event-date"
             />
           </div>
@@ -2963,7 +2968,7 @@
               type="text"
               class="form-input"
               bind:value={editEventPlace}
-              placeholder="e.g. Paris, France"
+              placeholder={$_('records.placeholder_event_place')}
               data-testid="edit-event-place"
             />
           </div>
@@ -2977,7 +2982,7 @@
               type="text"
               class="form-input"
               bind:value={editEventValue}
-              placeholder="e.g. Blacksmith, or Custom Event Type"
+              placeholder={$_('records.placeholder_event_value')}
               data-testid="edit-event-val"
             />
           </div>
@@ -2989,7 +2994,7 @@
                 type="text"
                 class="form-input"
                 bind:value={editEventCause}
-                placeholder="e.g. Heart failure"
+                placeholder={$_('records.placeholder_event_cause')}
                 data-testid="edit-event-cause"
               />
             </div>
@@ -3003,7 +3008,7 @@
             class="form-textarea"
             rows="3"
             bind:value={editEventNotes}
-            placeholder="Event details or notes..."
+            placeholder={$_('records.placeholder_event_notes')}
             data-testid="edit-event-notes"
           ></textarea>
         </div>
@@ -3071,14 +3076,14 @@
               type="text"
               class="form-input"
               bind:value={editCitationPage}
-              placeholder="Page 42, entry 7"
+              placeholder={$_('records.placeholder_citation_page')}
               data-testid="edit-citation-page"
             />
           </div>
           <div class="form-group">
             <label for="edit-cit-quay">{$_('records.citation_quay')}</label>
             <select id="edit-cit-quay" class="form-input" bind:value={editCitationQuay} data-testid="edit-citation-quay">
-              <option value={undefined}>None / Unspecified</option>
+              <option value={undefined}>{$_('records.quay_none')}</option>
               <option value={0}>{$_('records.quay_0')}</option>
               <option value={1}>{$_('records.quay_1')}</option>
               <option value={2}>{$_('records.quay_2')}</option>
@@ -3094,7 +3099,7 @@
             class="form-textarea"
             rows="3"
             bind:value={editCitationText}
-            placeholder="Text excerpt from original document..."
+            placeholder={$_('records.placeholder_citation_text')}
             data-testid="edit-citation-text"
           ></textarea>
         </div>
@@ -3144,7 +3149,7 @@
 
       <div class="modal-body">
         {#if mediaList.length === 0}
-          <p class="text-muted">No multimedia records currently exist in dataset.</p>
+          <p class="text-muted">{$_('records.no_media_records')}</p>
           <button
             class="action-pill-btn add-btn"
             on:click={() => {
@@ -3452,7 +3457,7 @@
   }
 
   .text-muted {
-    color: #718096;
+    color: #718096!important;
   }
 
   .empty-cell {
@@ -4108,6 +4113,7 @@
 
   .form-row {
     display: flex;
+    flex-direction: column;
     gap: 12px;
   }
 

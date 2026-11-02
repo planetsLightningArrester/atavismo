@@ -441,7 +441,7 @@
             : '—'}
         </div>
         <div class="kpi-label">{$_('analytics.avg_marriage_age')}</div>
-        <div class="kpi-sub text-muted">n = {analytics.marriageAgeSampleSize}</div>
+        <div class="kpi-sub">n = {analytics.marriageAgeSampleSize}</div>
       </div>
     </div>
 
@@ -451,7 +451,7 @@
         <div class="kpi-value">{analytics.averageChildrenPerFamily}</div>
         <div class="kpi-label">{$_('analytics.avg_children')}</div>
         {#if analytics.largestFamily !== null}
-          <div class="kpi-sub text-muted" title={analytics.largestFamily.parentsLabel}>
+          <div class="kpi-sub" title={analytics.largestFamily.parentsLabel}>
             {$_('analytics.largest_family')}: {analytics.largestFamily.childrenCount}
           </div>
         {/if}
@@ -940,6 +940,7 @@
   .kpi-sub {
     display: flex;
     gap: 6px;
+    color: #6a7584;
     margin-top: 4px;
     font-size: 11.5px;
   }
