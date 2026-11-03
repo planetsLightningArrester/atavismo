@@ -29,6 +29,7 @@
 - **Inspector de Entidades, Búsqueda y Explorador Multimedia**:
   - **Línea de Tiempo Cronológica** con cálculo de edad en cada evento, causas de defunción y citas de fuentes integradas.
   - Exploradores dedicados para **Fuentes (`SOUR`)**, **Repositorios (`REPO`)** y **Archivos Multimedia (`OBJE`)**.
+  - **Visor Multimedia y Paquetes de Proyecto GEDZIP (`.gedz` / `.gdz`)**: Compatibilidad con contenedores de proyecto GEDCOM 7.0 con empaquetado/desempaquetado automático, tarjetas de vista previa, reproducción integrada de audio y video y apertura en aplicaciones del sistema.
   - **Búsqueda Difusa (Fuzzy Search)** insensible a acentos y tolerante a errores tipográficos, con filtros avanzados por estado vital, rango de años, fuentes y multimedia.
 - **Análisis Genealógico y Calculadora de Parentesco**:
   - **Calculadora de Parentesco y Consanguinidad (LCA)**: Descubra cómo se relacionan dos individuos cualesquiera, sus ancestros comunes, grados civil y canónico, porcentaje estimado de ADN compartido y ruta paso a paso.
@@ -39,7 +40,7 @@
 ## 🚀 Uso
 
 ### Abrir Archivos
-- Arrastre y suelte cualquier archivo `.ged`, `.gedcom` o `.txt` en la ventana de la aplicación.
+- Arrastre y suelte cualquier archivo `.ged`, `.gedcom`, `.gedz`, `.gdz` o `.txt` en la ventana de la aplicación.
 - O haga clic en **Abrir Archivo GEDCOM** en la barra superior para seleccionarlo mediante el explorador nativo.
 - Haga clic en **Cargar Árbol de Ejemplo** para explorar la base de datos incluida.
 

@@ -29,6 +29,7 @@
 - **Entity Inspector, Search & Multimedia Explorer**:
   - **Interactive Chronological Life Timeline** with automatic age-at-event badges, causes of death, and inline source citation pills.
   - Dedicated explorers for **Sources (`SOUR`)**, **Archival Repositories (`REPO`)**, and **Multimedia Attachments (`OBJE`)** with bidirectional cross-references.
+  - **Multimedia Lightbox & GEDZIP Project Packages (`.gedz` / `.gdz`)**: Full support for GEDCOM 7.0 GEDZIP container bundles with automated pack/unpack, media preview cards, inline audio and video playback, and OS application launcher.
   - **Diacritic-Insensitive & Typo-Tolerant Fuzzy Search** plus advanced filters for vital status, birth year range, citations, and media.
 - **Genealogy Analytics & Kinship Calculator**:
   - **Kinship Pathfinder & Consanguinity Calculator (LCA)**: Compute how any two individuals are related (consanguineal blood or affine marriage paths), Civil & Canon Law degrees, estimated shared DNA percentage, lowest common ancestors, and interactive step-by-step relationship chains.
@@ -39,7 +40,7 @@
 ## 🚀 Usage
 
 ### Opening Files
-- Drag and drop any `.ged`, `.gedcom`, or `.txt` file onto the application window.
+- Drag and drop any `.ged`, `.gedcom`, `.gedz`, `.gdz`, or `.txt` file onto the application window.
 - Or click **Open GEDCOM File** in the top navigation bar to choose a file via the native file selector.
 - Click **Load Sample Tree** to instantly explore the bundled multi-generational dataset.
 
