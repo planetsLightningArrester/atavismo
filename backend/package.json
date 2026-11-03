@@ -1,7 +1,7 @@
 {
   "name": "atavismo",
   "displayName": "Atavismo",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Cross-platform desktop GEDCOM viewer and genealogy explorer built with Electron and Svelte",
   "main": "dist/main.js",
   "author": "Planet's Lightning Arrester",

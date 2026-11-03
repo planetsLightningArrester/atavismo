@@ -5,9 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.0.2] - 2026-11-02
 
 ### Added
+- **GEDZIP Project Packages (`.gedz` / `.gdz`)**: Standard GEDCOM 7.0 container bundling `gedcom.ged` and `./media/` directory with zero-dependency zip archiver and extractor.
+- **Multimedia Lightbox & Audio/Video Playback**: Expanded multimedia support with responsive preview cards, inline audio and video playback, and OS default application launcher.
+- **Custom Privileged Media Protocol**: Secure streaming via `atavismo-media://` with updated Content Security Policy (`img-src` and `media-src`).
+- **Native File Dialog & Path Resolution**: Native Electron dialog on welcome screen and automatic relative media path resolution for GEDZIP packages.
+- **Full i18n Coverage**: Replaced all hardcoded text across `RecordsList` and media dialogs with localized keys across `en-US`, `es-MX`, `pt-BR`, and `zh-CN`.
 - **Zero-Dependency GEDCOM 5.5.1 / 7.0 AST Parser**: Full support for `INDI`, `FAM`, `SOUR`, `REPO`, `OBJE`, `SUBM`, event citations (`QUAY`, `PAGE`, `DATA/TEXT`), `CONT`/`CONC` notes, and cross-reference diagnostics.
 - **Interactive D3.js / SVG Tree Visualizations**: Added Pedigree, Descendant, Hourglass, 180°/360° Fan Chart, and Family Units views with pan/zoom and SVG/PNG export.
 - **Entity Inspector & Multimedia Explorer**: Added chronological Life Timeline with age-at-event badges, inline source citations, Sources/Repositories/Multimedia sub-tabs, and diacritic-insensitive typo-tolerant fuzzy search.
