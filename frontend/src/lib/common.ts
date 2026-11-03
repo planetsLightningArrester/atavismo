@@ -48,6 +48,48 @@ export function formatLifespan(birth?: EventDetails, death?: EventDetails): stri
   return `(${bYear.length > 0 ? bYear : '?'} — ${dYear.length > 0 ? dYear : '?'})`
 }
 
+export const IMAGE_FORMATS = new Set(['PNG', 'JPEG', 'JPG', 'GIF', 'WEBP', 'SVG', 'BMP', 'AVIF', 'TIFF', 'TIF'])
+export const AUDIO_FORMATS = new Set(['MP3', 'WAV', 'OGG', 'AAC', 'M4A', 'FLAC'])
+export const VIDEO_FORMATS = new Set(['MP4', 'WEBM', 'MOV', 'MKV', 'AVI'])
+export const DOCUMENT_FORMATS = new Set(['PDF', 'DOC', 'DOCX', 'TXT', 'RTF', 'ODT'])
+
+export function getMediaType(format?: string, filePath?: string): 'image' | 'audio' | 'video' | 'document' | 'other' {
+  let fmt = format?.toUpperCase().trim() ?? ''
+  if (fmt.length === 0 && typeof filePath === 'string' && filePath.length > 0) {
+    const ext = filePath.split('.').pop()?.toUpperCase() ?? ''
+    fmt = ext
+  }
+  if (IMAGE_FORMATS.has(fmt)) return 'image'
+  if (AUDIO_FORMATS.has(fmt)) return 'audio'
+  if (VIDEO_FORMATS.has(fmt)) return 'video'
+  if (DOCUMENT_FORMATS.has(fmt)) return 'document'
+  return 'other'
+}
+
+export function getMediaBannerIcon(format?: string, filePath?: string): string {
+  const type = getMediaType(format, filePath)
+  switch (type) {
+    case 'image': return '🖼️'
+    case 'audio': return '🎵'
+    case 'video': return '🎬'
+    case 'document': return format?.toUpperCase() === 'PDF' ? '📄' : '📜'
+    default: return '📁'
+  }
+}
+
+/**
+ * Returns a secure `atavismo-media://` protocol URL to serve local files in Electron.
+ */
+export function getMediaServeUrl(filePath?: string): string {
+  if (typeof filePath !== 'string' || filePath.trim().length === 0) return ''
+  if (filePath.startsWith('data:') || filePath.startsWith('http://') || filePath.startsWith('https://')) {
+    return filePath
+  }
+  const normalized = filePath.replace(/\\/g, '/')
+  const pathPart = normalized.startsWith('/') ? normalized : `/${normalized}`
+  return `atavismo-media://media${encodeURI(pathPart)}`
+}
+
 /**
  * Normalizes a string for diacritic-insensitive search comparison.
  */

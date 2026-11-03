@@ -230,6 +230,10 @@ interface Window {
      */
     openFileDialog: () => Promise<OpenDialogResponse>
     /**
+     * Opens a GEDCOM or GEDZIP file by file path
+     */
+    openFilePath: (filePath: string) => Promise<OpenDialogResponse>
+    /**
      * Opens native file save dialog
      */
     saveFileDialog: (defaultName?: string) => Promise<SaveDialogResponse>
@@ -249,6 +253,10 @@ interface Window {
      * Check if there are updates
      */
     checkUpdates: () => Promise<Update | undefined>
+    /**
+     * Opens a file in the default OS system application
+     */
+    openPathInOS: (filePath: string) => Promise<string>
     /**
      * Send a request to the server to proceed with the app update
      */

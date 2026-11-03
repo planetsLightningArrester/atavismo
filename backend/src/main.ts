@@ -1,8 +1,22 @@
 import path from 'path'
-import { URL } from 'url'
+import { URL, pathToFileURL } from 'url'
 import { server } from './server'
 import { Print, color } from 'printaeu'
-import { app, BrowserWindow } from 'electron'
+import { app, BrowserWindow, protocol, net } from 'electron'
+
+// Register privileged scheme before app is ready
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: 'atavismo-media',
+    privileges: {
+      standard: true,
+      secure: true,
+      supportFetchAPI: true,
+      stream: true,
+      corsEnabled: true,
+    }
+  }
+])
 
 const tempDir = app.getPath('temp')
 const logDir = app.getPath('logs')
@@ -73,6 +87,19 @@ function createWindow(): void {
 
 app.whenReady()
   .then(() => {
+    protocol.handle('atavismo-media', async (request) => {
+      try {
+        const parsedUrl = new URL(request.url)
+        let filePath = decodeURIComponent(parsedUrl.pathname)
+        if (process.platform === 'win32' && /^\/[a-zA-Z]:/.test(filePath)) {
+          filePath = filePath.slice(1)
+        }
+        return await net.fetch(pathToFileURL(filePath).toString())
+      } catch (e) {
+        return new Response('Media file not found', { status: 404 })
+      }
+    })
+
     createWindow()
 
     app.on('activate', () => {
@@ -128,7 +155,8 @@ app.on('web-contents-created', (_, contents) => {
         'Content-Security-Policy': [
           "style-src 'unsafe-inline' 'self' https://cdn.jsdelivr.net https://fonts.googleapis.com",
           "font-src 'unsafe-inline' 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com",
-          "img-src 'self' data: ",
+          "img-src 'self' data: atavismo-media: blob: ",
+          "media-src 'self' data: atavismo-media: blob: ",
           "script-src 'self'",
           "object-src 'none'",
           "require-trusted-types-for 'script'",

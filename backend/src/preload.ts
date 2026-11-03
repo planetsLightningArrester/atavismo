@@ -85,6 +85,18 @@ contextBridge.exposeInMainWorld('api', {
   },
 
   /**
+   * Opens a GEDCOM or GEDZIP file by file path
+   */
+  openFilePath: async (filePath: string): Promise<OpenDialogResponse> => {
+    ipcRenderer.send('open-file-path', filePath)
+    return await new Promise<OpenDialogResponse>(resolve => {
+      ipcRenderer.once('open-file-path-result', (_, result: OpenDialogResponse) => {
+        resolve(result)
+      })
+    })
+  },
+
+  /**
    * Opens native OS save file picker dialog for saving GEDCOM files
    */
   saveFileDialog: async (defaultName?: string): Promise<SaveDialogResponse> => {
@@ -128,6 +140,18 @@ contextBridge.exposeInMainWorld('api', {
     return await new Promise<SerializeResult>(resolve => {
       ipcRenderer.once('gedcom-serialize-result', (_, result: SerializeResult) => {
         resolve(result)
+      })
+    })
+  },
+
+  /**
+   * Opens the file in the default OS system application
+   */
+  openPathInOS: async (filePath: string): Promise<string> => {
+    ipcRenderer.send('open-path-in-os', filePath)
+    return await new Promise<string>(resolve => {
+      ipcRenderer.once('open-path-in-os-result', (_, errorMsg: string) => {
+        resolve(errorMsg)
       })
     })
   },

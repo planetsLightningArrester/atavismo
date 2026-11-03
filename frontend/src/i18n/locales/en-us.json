@@ -291,7 +291,11 @@
       "PROB": "Probate",
       "WILL": "Will",
       "EVEN": "Event"
-    }
+    },
+    "view_media_full": "Click to preview media",
+    "media_file_missing": "Media file not found on disk or invalid path",
+    "open_in_system": "Open in System App",
+    "close": "Close"
   },
   "raw_data": {
     "raw_gedcom_dataset": "Raw GEDCOM Dataset",

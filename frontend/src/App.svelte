@@ -333,6 +333,22 @@
     errorMessage = ''
     loadedFileName = file.name
 
+    const filePath = (file as unknown as { path?: string }).path
+    if (typeof filePath === 'string' && filePath.length > 0 && typeof window.api?.openFilePath === 'function') {
+      void window.api.openFilePath(filePath).then((result) => {
+        if (!result.canceled && result.data !== undefined) {
+          const name = result.filePath?.split(/[/\\]/).pop() ?? file.name
+          handleServerResponse(result.data, name, result.filePath)
+        } else {
+          isLoading = false
+        }
+      }).catch((err: unknown) => {
+        isLoading = false
+        errorMessage = err instanceof Error ? err.message : String(err)
+      })
+      return
+    }
+
     const reader = new FileReader()
     reader.onload = async (event) => {
       const text = event.target?.result as string
@@ -428,10 +444,26 @@
                 <small class="sample-tag">{$_('main_page.new_project_desc')}</small>
               </button>
 
-              <label class="file-upload-btn" data-testid="choose-file-btn">
-                <span>📂 {$_('main_page.choose_file')}</span>
-                <input type="file" accept=".ged,.gedcom,.txt" on:change={handleFileInput} style="display: none" />
-              </label>
+              {#if typeof window !== 'undefined' && typeof window.api?.openFileDialog === 'function'}
+                <button
+                  type="button"
+                  class="file-upload-btn"
+                  on:click={openNativeFileDialog}
+                  data-testid="choose-file-btn"
+                >
+                  <span>📂 {$_('main_page.choose_file')}</span>
+                </button>
+              {:else}
+                <label class="file-upload-btn" data-testid="choose-file-btn">
+                  <span>📂 {$_('main_page.choose_file')}</span>
+                  <input
+                    type="file"
+                    accept=".ged,.gedcom,.gedz,.gdz,.txt,application/x-gedcom,application/zip"
+                    on:change={handleFileInput}
+                    style="display: none"
+                  />
+                </label>
+              {/if}
 
               <button class="sample-btn" on:click={loadSampleTree} data-testid="hero-load-sample-btn">
                 ✨ {$_('main_page.load_sample')}
@@ -889,6 +921,7 @@
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
+    border: none;
     transition: background 0.2s ease;
     display: inline-block;
     align-content: center;

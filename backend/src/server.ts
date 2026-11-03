@@ -1,9 +1,12 @@
 import fs from 'fs'
 import path from 'path'
 import { Print, color } from 'printaeu'
-import { app, type BrowserWindow, ipcMain, dialog } from 'electron'
+import { app, type BrowserWindow, ipcMain, dialog, shell } from 'electron'
 import { type Update, getUpdates, installUpdate } from './update'
 import { DataServerResponse, GedcomParser, GedcomSerializer, type GedcomData } from './types'
+import { isGedzip, unpackGedzip, packGedzip } from './gedcom/bundle'
+
+let activeWorkingDir: string | undefined
 
 const logDir = app.getPath('logs')
 
@@ -133,13 +136,65 @@ export async function server(win: BrowserWindow): Promise<void> {
     }
   })
 
+  const loadGedcomFile = (selectedPath: string, resultEvent: string): void => {
+    try {
+      let fileContent: string
+
+      if (isGedzip(selectedPath)) {
+        const extractDir = path.join(app.getPath('temp'), `atavismo_bundle_${Date.now()}`)
+        const unpacked = unpackGedzip(selectedPath, extractDir)
+        fileContent = unpacked.gedcomContent
+        activeWorkingDir = unpacked.workingDir
+        info.log(`Unpacked GEDZIP package from ${selectedPath} into ${extractDir}`)
+      } else {
+        fileContent = decodeGedcomBuffer(fs.readFileSync(selectedPath))
+        activeWorkingDir = path.dirname(selectedPath)
+      }
+
+      const parsed = GedcomParser.parse(fileContent)
+      if (parsed.individuals.length === 0 && parsed.families.length === 0) {
+        const emptyErr = new BasicError('Invalid or empty GEDCOM file: no individuals or families found.')
+        warn.log(emptyErr.message)
+        win.webContents.send(resultEvent, {
+          canceled: false,
+          filePath: selectedPath,
+          data: new DataServerResponse(emptyErr, undefined)
+        })
+        return
+      }
+
+      // Resolve relative media paths against active working directory
+      if (typeof activeWorkingDir === 'string') {
+        for (const m of Object.values(parsed.media)) {
+          if (typeof m.filePath === 'string' && m.filePath.length > 0 && !path.isAbsolute(m.filePath)) {
+            m.filePath = path.resolve(activeWorkingDir, m.filePath)
+          }
+        }
+      }
+
+      win.webContents.send(resultEvent, {
+        canceled: false,
+        filePath: selectedPath,
+        data: new DataServerResponse(undefined, parsed)
+      })
+    } catch (error: unknown) {
+      const msg = `Dialog error: ${error instanceof Error ? error.message : String(error)}`
+      err.log(msg)
+      win.webContents.send(resultEvent, {
+        canceled: false,
+        data: new DataServerResponse(new BasicError(msg), undefined)
+      })
+    }
+  }
+
   ipcMain.on('dialog-open-file', async () => {
     try {
       const result = await dialog.showOpenDialog(win, {
-        title: 'Open GEDCOM File',
+        title: 'Open GEDCOM File or Package',
         properties: ['openFile'],
         filters: [
-          { name: 'GEDCOM Files (*.ged, *.gedcom, *.data, *.txt)', extensions: ['ged', 'gedcom', 'data', 'txt'] },
+          { name: 'GEDCOM Datasets & Packages (*.ged, *.gedz, *.gdz, *.gedcom)', extensions: ['ged', 'gedz', 'gdz', 'gedcom', 'data', 'txt'] },
+          { name: 'GEDZIP Packages (*.gedz, *.gdz)', extensions: ['gedz', 'gdz'] },
           { name: 'All Files (*.*)', extensions: ['*'] }
         ]
       })
@@ -149,24 +204,7 @@ export async function server(win: BrowserWindow): Promise<void> {
         return
       }
 
-      const selectedPath = result.filePaths[0]
-      const fileContent = decodeGedcomBuffer(fs.readFileSync(selectedPath))
-      const parsed = GedcomParser.parse(fileContent)
-      if (parsed.individuals.length === 0 && parsed.families.length === 0) {
-        const emptyErr = new BasicError('Invalid or empty GEDCOM file: no individuals or families found.')
-        warn.log(emptyErr.message)
-        win.webContents.send('dialog-open-file-result', {
-          canceled: false,
-          filePath: selectedPath,
-          data: new DataServerResponse(emptyErr, undefined)
-        })
-        return
-      }
-      win.webContents.send('dialog-open-file-result', {
-        canceled: false,
-        filePath: selectedPath,
-        data: new DataServerResponse(undefined, parsed)
-      })
+      loadGedcomFile(result.filePaths[0], 'dialog-open-file-result')
     } catch (error: unknown) {
       const msg = `Dialog error: ${error instanceof Error ? error.message : String(error)}`
       err.log(msg)
@@ -175,6 +213,14 @@ export async function server(win: BrowserWindow): Promise<void> {
         data: new DataServerResponse(new BasicError(msg), undefined)
       })
     }
+  })
+
+  ipcMain.on('open-file-path', (_, targetPath: string) => {
+    if (typeof targetPath !== 'string' || targetPath.trim().length === 0) {
+      win.webContents.send('open-file-path-result', { canceled: true })
+      return
+    }
+    loadGedcomFile(targetPath, 'open-file-path-result')
   })
 
   ipcMain.on('dialog-pick-media', async () => {
@@ -213,10 +259,11 @@ export async function server(win: BrowserWindow): Promise<void> {
   ipcMain.on('dialog-save-file', async (_, defaultName?: string) => {
     try {
       const result = await dialog.showSaveDialog(win, {
-        title: 'Save GEDCOM File',
+        title: 'Save GEDCOM File or Package',
         defaultPath: typeof defaultName === 'string' && defaultName.length > 0 ? defaultName : 'family_tree.ged',
         filters: [
           { name: 'GEDCOM Files (*.ged, *.gedcom)', extensions: ['ged', 'gedcom'] },
+          { name: 'GEDZIP Project Package (*.gedz, *.gdz)', extensions: ['gedz', 'gdz'] },
           { name: 'All Files (*.*)', extensions: ['*'] }
         ]
       })
@@ -239,8 +286,15 @@ export async function server(win: BrowserWindow): Promise<void> {
       if (typeof args?.filePath !== 'string' || typeof args?.content !== 'string') {
         throw new Error('Invalid arguments passed to save-gedcom-file')
       }
-      fs.writeFileSync(args.filePath, args.content, 'utf-8')
-      info.log(`Successfully saved GEDCOM file (${args.content.length} characters) to ${args.filePath}`)
+      const isZip = isGedzip(args.filePath) || args.filePath.toLowerCase().endsWith('.gedz') || args.filePath.toLowerCase().endsWith('.gdz')
+      if (isZip) {
+        const mediaDir = typeof activeWorkingDir === 'string' ? path.join(activeWorkingDir, 'media') : undefined
+        packGedzip(args.filePath, args.content, mediaDir)
+        info.log(`Successfully saved GEDZIP package (${args.content.length} characters) to ${args.filePath}`)
+      } else {
+        fs.writeFileSync(args.filePath, args.content, 'utf-8')
+        info.log(`Successfully saved GEDCOM file (${args.content.length} characters) to ${args.filePath}`)
+      }
       win.webContents.send('save-gedcom-file-result', {
         success: true,
         filePath: args.filePath
@@ -252,6 +306,19 @@ export async function server(win: BrowserWindow): Promise<void> {
         success: false,
         error: msg
       })
+    }
+  })
+
+  ipcMain.on('open-path-in-os', async (_, filePath: string) => {
+    try {
+      if (typeof filePath === 'string' && filePath.trim().length > 0) {
+        const error = await shell.openPath(filePath)
+        win.webContents.send('open-path-in-os-result', error)
+      } else {
+        win.webContents.send('open-path-in-os-result', 'Invalid path')
+      }
+    } catch (err: unknown) {
+      win.webContents.send('open-path-in-os-result', err instanceof Error ? err.message : String(err))
     }
   })
 

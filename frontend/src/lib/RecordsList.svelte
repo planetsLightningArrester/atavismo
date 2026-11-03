@@ -1,6 +1,14 @@
 <script lang="ts">
   import { _ } from 'svelte-i18n'
-  import { cleanName, formatLifespan, fuzzyMatchesQuery, generateNextId } from './common'
+  import {
+    cleanName,
+    formatLifespan,
+    fuzzyMatchesQuery,
+    generateNextId,
+    getMediaType,
+    getMediaBannerIcon,
+    getMediaServeUrl
+  } from './common'
 
   export let individuals: Individual[] = []
   export let families: Family[] = []
@@ -109,6 +117,36 @@
   // Attach Media State
   let isAttachingMedia = false
   let attachMediaSelectId = ''
+
+  // Media Viewer Lightbox State
+  let viewerMedia: MediaRecord | null = null
+  let failedMediaImages = new Set<string>()
+
+  function markImageFailed(id: string): void {
+    failedMediaImages.add(id)
+    failedMediaImages = new Set(failedMediaImages)
+  }
+
+  function openMediaViewer(m: MediaRecord): void {
+    viewerMedia = m
+  }
+
+  function closeMediaViewer(): void {
+    viewerMedia = null
+  }
+
+  async function openCurrentMediaInSystem(filePath?: string): Promise<void> {
+    if (typeof filePath === 'string' && filePath.trim().length > 0) {
+      try {
+        const err = await window.api.openPathInOS(filePath)
+        if (typeof err === 'string' && err.length > 0) {
+          console.error('Failed to open media file in system:', err)
+        }
+      } catch (e) {
+        console.error('Failed to open media file:', e)
+      }
+    }
+  }
 
   let indiMap = new Map<string, Individual>()
   let famMap = new Map<string, Family>()
@@ -1746,7 +1784,19 @@
                           inspectMedia(m.id)
                         }}
                       >
-                        <span class="media-format-badge">{m.format ?? 'FILE'}</span>
+                        {#if getMediaType(m.format, m.filePath) === 'image' && !failedMediaImages.has(m.id)}
+                          <div class="media-mini-thumb">
+                            <img
+                              src={getMediaServeUrl(m.filePath)}
+                              alt={m.title ?? m.id}
+                              on:error={() => {
+                                markImageFailed(m.id)
+                              }}
+                            />
+                          </div>
+                        {:else}
+                          <span class="media-format-badge">{m.format ?? 'FILE'}</span>
+                        {/if}
                         <div class="media-mini-info">
                           <div class="media-mini-title">{m.title ?? m.id}</div>
                           {#if typeof m.filePath === 'string' && m.filePath.length > 0}
@@ -2187,12 +2237,36 @@
       {#each filteredMedia as m (m.id)}
         {@const linkedPeople = getIndividualsForMedia(m.id)}
         <div class="entity-card media-card" class:highlighted={m.id === selectedMediaId} data-testid="media-card">
-          <div class="media-preview-banner">
-            {#if (['PNG', 'JPEG', 'JPG'].includes(m.format ?? ''))}
-              <img src={m.filePath} alt={m.title}>
+          <!-- svelte-ignore a11y-no-noninteractive-element-to-interactive-role -->
+          <div
+            class="media-preview-banner"
+            role="button"
+            tabindex="0"
+            title={$_('records.view_media_full')}
+            on:click={() => {
+              openMediaViewer(m)
+            }}
+            on:keydown={(e) => {
+              if (e.key === 'Enter') {
+                openMediaViewer(m)
+              }
+            }}
+          >
+            {#if getMediaType(m.format, m.filePath) === 'image' && !failedMediaImages.has(m.id)}
+              <img
+                src={getMediaServeUrl(m.filePath)}
+                alt={m.title ?? m.id}
+                class="media-preview-img"
+                on:error={() => {
+                  markImageFailed(m.id)
+                }}
+              />
             {:else}
-              <span class="media-banner-icon">{m.format === 'PDF' ? '📄' : '🖼️'}</span>
-              <span class="media-format-pill">{m.format ?? 'OBJE'}</span>
+              <span class="media-banner-icon">{getMediaBannerIcon(m.format, m.filePath)}</span>
+            {/if}
+            <span class="media-format-pill">{m.format ?? 'OBJE'}</span>
+            {#if failedMediaImages.has(m.id)}
+              <span class="media-missing-badge" title={$_('records.media_file_missing')}>⚠️</span>
             {/if}
           </div>
           <div class="entity-card-header">
@@ -3194,6 +3268,90 @@
   </div>
 {/if}
 
+{#if viewerMedia !== null}
+  <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
+  <div class="modal-backdrop" on:click|self={closeMediaViewer}>
+    <div class="media-viewer-modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 class="modal-title">{viewerMedia.title ?? viewerMedia.id}</h3>
+        <button class="modal-close-btn" on:click={closeMediaViewer}>&times;</button>
+      </div>
+      <div class="media-viewer-body">
+        {#if getMediaType(viewerMedia.format, viewerMedia.filePath) === 'image' && !failedMediaImages.has(viewerMedia.id)}
+          <div class="viewer-img-container">
+            <img
+              src={getMediaServeUrl(viewerMedia.filePath)}
+              alt={viewerMedia.title ?? viewerMedia.id}
+              class="viewer-img"
+              on:error={() => {
+                markImageFailed(viewerMedia?.id ?? '')
+              }}
+            />
+          </div>
+        {:else if getMediaType(viewerMedia.format, viewerMedia.filePath) === 'audio'}
+          <div class="viewer-audio-container">
+            <span class="viewer-large-icon">🎵</span>
+            <audio controls src={getMediaServeUrl(viewerMedia.filePath)} class="viewer-audio-player">
+              Your browser does not support audio playback.
+            </audio>
+          </div>
+        {:else if getMediaType(viewerMedia.format, viewerMedia.filePath) === 'video'}
+          <div class="viewer-video-container">
+            <video controls src={getMediaServeUrl(viewerMedia.filePath)} class="viewer-video-player">
+              Your browser does not support video playback.
+            </video>
+          </div>
+        {:else}
+          <div class="viewer-doc-container">
+            <span class="viewer-large-icon">{getMediaBannerIcon(viewerMedia.format, viewerMedia.filePath)}</span>
+            <p class="viewer-doc-format">{viewerMedia.format ?? 'DOCUMENT'}</p>
+          </div>
+        {/if}
+        <div class="viewer-meta-details">
+          <div class="viewer-meta-row">
+            <span class="meta-label">{$_('records.id')}:</span>
+            <code>{viewerMedia.id}</code>
+          </div>
+          {#if typeof viewerMedia.format === 'string' && viewerMedia.format.length > 0}
+            <div class="viewer-meta-row">
+              <span class="meta-label">{$_('records.media_format')}:</span>
+              <span>{viewerMedia.format}</span>
+            </div>
+          {/if}
+          {#if typeof viewerMedia.filePath === 'string' && viewerMedia.filePath.length > 0}
+            <div class="viewer-meta-row">
+              <span class="meta-label">{$_('records.file_path')}:</span>
+              <code class="file-path-code">{viewerMedia.filePath}</code>
+            </div>
+          {/if}
+          {#if typeof viewerMedia.notes === 'string' && viewerMedia.notes.length > 0}
+            <div class="viewer-meta-row">
+              <span class="meta-label">{$_('records.notes_field')}:</span>
+              <span>{viewerMedia.notes}</span>
+            </div>
+          {/if}
+        </div>
+      </div>
+      <div class="modal-footer">
+        {#if typeof viewerMedia.filePath === 'string' && viewerMedia.filePath.length > 0}
+          <button
+            type="button"
+            class="modal-btn secondary"
+            on:click={() => {
+              void openCurrentMediaInSystem(viewerMedia?.filePath)
+            }}
+          >
+            ↗️ {$_('records.open_in_system')}
+          </button>
+        {/if}
+        <button class="modal-btn primary" on:click={closeMediaViewer}>
+          {$_('records.close')}
+        </button>
+      </div>
+    </div>
+  </div>
+{/if}
+
 <style>
   .records-container {
     display: flex;
@@ -3766,6 +3924,25 @@
     border-color: #38bdf8;
   }
 
+  .media-mini-thumb {
+    width: 36px;
+    height: 36px;
+    border-radius: 4px;
+    overflow: hidden;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.25);
+  }
+
+  .media-mini-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
   .media-format-badge {
     background: #2563eb;
     color: #ffffff;
@@ -3876,17 +4053,32 @@
   }
 
   .media-preview-banner {
-    height: 76px;
+    height: 120px;
     background: radial-gradient(circle, #1e293b 0%, #0f172a 100%);
     border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
     position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .media-preview-banner:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  }
+
+  .media-preview-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
   }
 
   .media-banner-icon {
-    font-size: 32px;
+    font-size: 36px;
   }
 
   .media-format-pill {
@@ -3899,6 +4091,24 @@
     font-weight: 700;
     padding: 2px 6px;
     border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+    z-index: 2;
+  }
+
+  .media-missing-badge {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    background: rgba(220, 38, 38, 0.85);
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+    z-index: 2;
   }
 
   .event-item {
@@ -4481,5 +4691,116 @@
 
   .add-child-select {
     width: 100%;
+  }
+
+  /* Media Viewer Modal */
+  .media-viewer-modal {
+    background: #111827;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+    width: 100%;
+    max-width: 760px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    animation: modalFadeIn 0.2s ease-out;
+  }
+
+  .media-viewer-body {
+    padding: 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .viewer-img-container {
+    max-height: 55vh;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.35);
+    border-radius: 8px;
+    overflow: hidden;
+    padding: 8px;
+  }
+
+  .viewer-img {
+    max-height: 52vh;
+    max-width: 100%;
+    object-fit: contain;
+    border-radius: 6px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  }
+
+  .viewer-audio-container,
+  .viewer-video-container,
+  .viewer-doc-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.25);
+    border-radius: 8px;
+    width: 100%;
+  }
+
+  .viewer-audio-player,
+  .viewer-video-player {
+    width: 100%;
+    max-height: 50vh;
+    border-radius: 8px;
+  }
+
+  .viewer-large-icon {
+    font-size: 54px;
+  }
+
+  .viewer-doc-format {
+    margin: 0;
+    font-size: 14px;
+    color: #94a3b8;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  .viewer-meta-details {
+    width: 100%;
+    background: rgba(15, 23, 42, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  .viewer-meta-row {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    word-break: break-all;
+  }
+
+  .viewer-meta-row .meta-label {
+    font-weight: 600;
+    color: #94a3b8;
+    min-width: 90px;
+    flex-shrink: 0;
+  }
+
+  .viewer-meta-row code.file-path-code {
+    background: rgba(0, 0, 0, 0.3);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #38bdf8;
+    word-break: break-all;
   }
 </style>

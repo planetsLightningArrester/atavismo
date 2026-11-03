@@ -291,7 +291,11 @@
       "PROB": "Inventário",
       "WILL": "Testamento",
       "EVEN": "Evento"
-    }
+    },
+    "view_media_full": "Clique para visualizar mídia",
+    "media_file_missing": "Arquivo de mídia não encontrado no disco ou caminho inválido",
+    "open_in_system": "Abrir no aplicativo do sistema",
+    "close": "Fechar"
   },
   "raw_data": {
     "raw_gedcom_dataset": "Conjunto de Dados GEDCOM Bruto",

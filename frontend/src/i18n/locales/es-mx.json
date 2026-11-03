@@ -291,7 +291,11 @@
       "PROB": "Validación testamentaria",
       "WILL": "Testamento",
       "EVEN": "Evento"
-    }
+    },
+    "view_media_full": "Haga clic para previsualizar",
+    "media_file_missing": "Archivo multimedia no encontrado en disco o ruta inválida",
+    "open_in_system": "Abrir en aplicación del sistema",
+    "close": "Cerrar"
   },
   "raw_data": {
     "raw_gedcom_dataset": "Conjunto de Datos GEDCOM sin Procesar",

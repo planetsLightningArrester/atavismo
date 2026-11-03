@@ -291,7 +291,11 @@
       "PROB": "遗嘱认证",
       "WILL": "遗嘱",
       "EVEN": "事件"
-    }
+    },
+    "view_media_full": "点击预览多媒体",
+    "media_file_missing": "磁盘上未找到多媒体文件或路径无效",
+    "open_in_system": "在系统应用中打开",
+    "close": "关闭"
   },
   "raw_data": {
     "raw_gedcom_dataset": "原始 GEDCOM 数据集",
