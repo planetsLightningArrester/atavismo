@@ -4,6 +4,7 @@
   <a href="https://github.com/planetsLightningArrester/atavismo/blob/main/README.zh-cn.md"><b>简体中文</b></a> |
   <a href="https://github.com/planetsLightningArrester/atavismo/blob/main/README.en-us.md"><b>English</b></a> |
   <a href="https://github.com/planetsLightningArrester/atavismo/blob/main/README.es-mx.md"><b>Español</b></a> |
+  <a href="https://github.com/planetsLightningArrester/atavismo/blob/main/README.fr-fr.md"><b>Français</b></a> |
   <a href="https://github.com/planetsLightningArrester/atavismo/blob/main/README.md"><b>Português</b></a>
 </p>
 
@@ -34,7 +35,7 @@
 - **家谱统计分析与亲属关系计算器**：
   - **亲属关系路径与血缘计算器 (LCA)**：计算任意两人之间的血亲或姻亲关系、罗马法/寺院法亲等、预计共享 DNA 百分比、共同祖先及可视化关系链路。
   - **人口统计与迁徙走廊**：按性别统计平均寿命、最高寿记录、各历史时期出生与逝世双柱状图、逝世年龄段分布，以及跨地区 **人口迁徙走廊（出生地 → 迁入/逝世地）**。
-- **多语言国际化支持**：原生支持简体中文 (`zh-CN`)、英语 (`en-US`)、葡萄牙语 (`pt-BR`) 及西班牙语 (`es-MX`)。
+- **多语言国际化支持**：原生支持简体中文 (`zh-CN`)、法语 (`fr-FR`)、英语 (`en-US`)、葡萄牙语 (`pt-BR`) 及西班牙语 (`es-MX`)。
 - **内置大型示例数据集**：自带 10,993 行真实感跨世代家谱数据（`sample.gedcom`，含 229 位人物、100 个家庭、跨越 7 个世代）。
 
 ## 🚀 使用指南

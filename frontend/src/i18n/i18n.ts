@@ -4,11 +4,13 @@ import ptBr from './locales/pt-br.json'
 import enUs from './locales/en-us.json'
 import esMX from './locales/es-mx.json'
 import zhCN from './locales/zh-cn.json'
+import frFR from './locales/fr-fr.json'
 
 addMessages('pt-BR', ptBr)
 addMessages('en-US', enUs)
 addMessages('es-MX', esMX)
 addMessages('zh-CN', zhCN)
+addMessages('fr-FR', frFR)
 
 const initPromise = init({
   fallbackLocale: 'pt-BR',

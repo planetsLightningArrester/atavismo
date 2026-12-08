@@ -4,6 +4,7 @@
   <a href="https://github.com/planetsLightningArrester/atavismo/blob/main/README.zh-cn.md"><b>简体中文</b></a> |
   <a href="https://github.com/planetsLightningArrester/atavismo/blob/main/README.en-us.md"><b>English</b></a> |
   <a href="https://github.com/planetsLightningArrester/atavismo/blob/main/README.es-mx.md"><b>Español</b></a> |
+  <a href="https://github.com/planetsLightningArrester/atavismo/blob/main/README.fr-fr.md"><b>Français</b></a> |
   <a href="https://github.com/planetsLightningArrester/atavismo/blob/main/README.md"><b>Português</b></a>
 </p>
 
@@ -34,7 +35,7 @@
 - **Análises Genealógicas e Calculadora de Parentesco**:
   - **Calculadora de Parentesco e Consanguinidade (LCA)**: Descubra como quaisquer dois indivíduos estão conectados (consanguinidade ou afinidade), grau civil, grau canônico, percentual estimado de DNA compartilhado e caminho passo a passo interativo.
   - **Painel Demográfico e Migratório**: Longevidade média por sexo, recordes de longevidade, histograma de nascimentos e óbitos por período histórico, distribuição etária e **Corredores de Migração (Origem → Destino)**.
-- **Suporte Multilíngue**: Internacionalização completa em Português (`pt-BR`), Inglês (`en-US`), Espanhol (`es-MX`) e Chinês Simplificado (`zh-CN`).
+- **Suporte Multilíngue**: Internacionalização completa em Português (`pt-BR`), Francês (`fr-FR`), Inglês (`en-US`), Espanhol (`es-MX`) e Chinês Simplificado (`zh-CN`).
 - **Base de Dados de Exemplo**: Acompanha conjunto de dados genealógicos interconectados com quase 11.000 linhas (`sample.gedcom`, 229 indivíduos, 100 famílias e 7 gerações).
 
 ## 🚀 Utilização

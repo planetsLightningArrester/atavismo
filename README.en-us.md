@@ -4,6 +4,7 @@
   <a href="https://github.com/planetsLightningArrester/atavismo/blob/main/README.zh-cn.md"><b>简体中文</b></a> |
   <a href="https://github.com/planetsLightningArrester/atavismo/blob/main/README.en-us.md"><b>English</b></a> |
   <a href="https://github.com/planetsLightningArrester/atavismo/blob/main/README.es-mx.md"><b>Español</b></a> |
+  <a href="https://github.com/planetsLightningArrester/atavismo/blob/main/README.fr-fr.md"><b>Français</b></a> |
   <a href="https://github.com/planetsLightningArrester/atavismo/blob/main/README.md"><b>Português</b></a>
 </p>
 
@@ -34,7 +35,7 @@
 - **Genealogy Analytics & Kinship Calculator**:
   - **Kinship Pathfinder & Consanguinity Calculator (LCA)**: Compute how any two individuals are related (consanguineal blood or affine marriage paths), Civil & Canon Law degrees, estimated shared DNA percentage, lowest common ancestors, and interactive step-by-step relationship chains.
   - **Demographic & Migration Dashboard**: Average lifespans by sex, longevity records, chronological Births & Deaths by Historical Era histograms, age-at-death brackets, and cross-region **Migration Corridors (Origin → Destination)**.
-- **Multilingual Support**: Fully internationalized across English (`en-US`), Portuguese (`pt-BR`), Spanish (`es-MX`), and Simplified Chinese (`zh-CN`).
+- **Multilingual Support**: Fully internationalized across English (`en-US`), French (`fr-FR`), Portuguese (`pt-BR`), Spanish (`es-MX`), and Simplified Chinese (`zh-CN`).
 - **Sample Dataset Included**: Bundled with a rich 10,993-line multi-generational dataset (`sample.gedcom`, 229 individuals, 100 families, 7 generations).
 
 ## 🚀 Usage

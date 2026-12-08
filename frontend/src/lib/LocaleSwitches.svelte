@@ -4,12 +4,14 @@
   import usFlag from '../assets/us-flag.svg'
   import mxFlag from '../assets/mx-flag.png'
   import brFlag from '../assets/br-flag.png'
+  import frFlag from '../assets/fr-flag.svg'
   import { resolveImgPath } from './common'
 
   let zhLoaded = false
   let enLoaded = false
   let esLoaded = false
   let ptLoaded = false
+  let frLoaded = false
 </script>
 
 <div class="locales-container">
@@ -85,6 +87,24 @@
       }}
     />
   </button>
+  <button
+    class="flag-btn"
+    title="Français"
+    on:click={async () => {
+      await locale.set('fr-FR')
+    }}
+  >
+    <img
+      src={resolveImgPath(frFlag)}
+      alt="Français"
+      hidden={!$isLoading && !frLoaded}
+      data-testid="fr-FR-button"
+      class={$locale === 'fr-FR' ? 'flag-selected' : 'flag-not-selected'}
+      on:load={() => {
+        frLoaded = true
+      }}
+    />
+  </button>
 </div>
 
 <style lang="scss">
@@ -117,7 +137,9 @@
     height: 24px;
     border-radius: 50%;
     opacity: 0.6;
-    transition: opacity 0.2s ease, transform 0.2s ease;
+    transition:
+      opacity 0.2s ease,
+      transform 0.2s ease;
     border: 2px solid transparent;
 
     &:hover {

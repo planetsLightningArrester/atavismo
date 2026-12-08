@@ -8,7 +8,7 @@ A [Svelte 4](https://svelte.dev/) + [D3.js](https://d3js.org/) application writt
 - **`src/lib/TreePreview.svelte`**: Interactive D3.js / SVG tree visualizations (*Pedigree*, *Descendants*, *Hourglass*, *180°/360° Fan Chart*, and *Family Units*) with pan/zoom and SVG/PNG export.
 - **`src/lib/RecordsList.svelte`**: Multi-entity inspector (*Individuals*, *Sources*, *Repositories*, *Multimedia*), chronological Life Timeline with age-at-event and `QUAY` source citations, and diacritic-insensitive typo-tolerant fuzzy search.
 - **`src/lib/AnalyticsView.svelte` & `src/lib/kinship.ts`**: Lowest Common Ancestor (LCA) Kinship Pathfinder, Civil & Canon consanguinity calculator, shared DNA estimator, demographic histograms, and cross-region Migration Corridors.
-- **`src/i18n/locales/`**: Complete localization dictionaries for `en-US`, `pt-BR`, `es-MX`, and `zh-CN`.
+- **`src/i18n/locales/`**: Complete localization dictionaries for `en-US`, `pt-BR`, `es-MX`, `fr-FR`, and `zh-CN`.
 
 # Usage
 

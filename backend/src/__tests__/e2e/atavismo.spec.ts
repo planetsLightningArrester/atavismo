@@ -35,6 +35,11 @@ test.describe.serial('Atavismo E2E Tests', () => {
     await esMxButton.click()
     expect(await window.getByTestId('main-page-title').innerText()).toBe('Atavismo')
 
+    const frFrButton = window.getByTestId('fr-FR-button')
+    await expect(frFrButton).toBeVisible()
+    await frFrButton.click()
+    expect(await window.getByTestId('main-page-title').innerText()).toBe('Atavisme')
+
     // Switch back to English
     await enUsButton.click()
     expect(await window.getByTestId('main-page-title').innerText()).toBe('Atavism')
